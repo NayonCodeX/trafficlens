@@ -56,6 +56,19 @@ a{color:var(--cyan)}
 .check li{margin-left:18px;padding:5px 0;color:#d1d5db;font-size:14px;line-height:1.6}
 .spin{display:inline-block;width:16px;height:16px;border:3px solid var(--line);border-top-color:var(--cyan);border-radius:50%;animation:sp 0.8s linear infinite;vertical-align:-3px;margin-right:7px}
 @keyframes sp{to{transform:rotate(360deg)}}
+.kw{display:inline-block;background:#0b0b14;border:1px solid var(--line);border-radius:99px;padding:6px 12px;margin:4px 4px 0 0;font-size:13px}
+.kw b{color:var(--cyan)}
+.ogcard{border:1px solid var(--line);border-radius:16px;overflow:hidden;background:#0b0b14;margin-top:10px}
+.ogcard img{width:100%;max-height:220px;object-fit:cover;display:block;background:#1c1c30}
+.ogcard .ogbody{padding:12px 14px}
+.ogcard .oghost{color:var(--muted);font-size:12px;text-transform:uppercase;letter-spacing:1px}
+.ogcard .ogtitle{font-weight:800;font-size:16px;margin:3px 0}
+.ogcard .ogdesc{color:var(--muted);font-size:13px;line-height:1.55}
+.dot{display:inline-block;width:11px;height:11px;border-radius:50%;margin-right:7px;vertical-align:-1px}
+.dot.up{background:var(--green);box-shadow:0 0 9px var(--green)}
+.dot.down{background:var(--red);box-shadow:0 0 9px var(--red)}
+.dot.unk{background:#4b5563}
+h3.sub{font-size:16px;margin:16px 0 4px}
 </style>
 </head>
 <body>
@@ -113,6 +126,19 @@ a{color:var(--cyan)}
 </div>
 </section>
 
+<section id="sec-watch">
+<div class="card">
+<h2 data-i18n="watchTitle">👀 আপটাইম নজরদারি</h2>
+<p data-i18n="watchDesc">পছন্দের ওয়েবসাইটগুলো সেভ করে রাখো — এক ট্যাপে সবগুলো চালু আছে কিনা আর স্পিড দেখে নাও। শেষ চেকের অবস্থা ফোনেই সেভ থাকে।</p>
+<div class="row" style="margin-top:12px">
+<input id="watchInput" type="url" inputmode="url" placeholder="example.com" autocomplete="off">
+<button onclick="addWatch()" data-i18n="watchAdd">যোগ করো</button>
+</div>
+<button style="margin-top:12px;width:100%" onclick="checkAllWatch()" data-i18n="watchCheckAll">▶ সবগুলো চেক করো</button>
+<div id="watchList" style="margin-top:6px"></div>
+</div>
+</section>
+
 <section id="sec-guide">
 <div class="card">
 <h2 data-i18n="guideTitle">🧭 নিজের সাইটের আসল ট্রাফিক দেখার উপায়</h2>
@@ -133,7 +159,7 @@ a{color:var(--cyan)}
 <section id="sec-about">
 <div class="card" style="text-align:center">
 <h2 style="font-size:28px">TrafficLens</h2>
-<p data-i18n="aboutDesc">ওয়েবসাইট ট্রাফিক ও SEO অ্যানালাইজার • v1.0.0</p>
+<p data-i18n="aboutDesc">ওয়েবসাইট ট্রাফিক ও SEO অ্যানালাইজার • v1.1.0</p>
 <div class="grid" style="text-align:left">
 <div class="stat"><small>Developer</small><b>Nayon Ahamed</b></div>
 <div class="stat"><small>Brand</small><b>NayonCodeX</b></div>
@@ -145,7 +171,7 @@ a{color:var(--cyan)}
 
 <footer>
 <span data-i18n="credit">তৈরি করেছেন Nayon Ahamed (NayonCodeX)</span><br>
-🔄 <span id="verLabel">Version v1.0.0</span>
+🔄 <span id="verLabel">Version v1.1.0</span>
 </footer>
 </div>
 
@@ -153,6 +179,7 @@ a{color:var(--cyan)}
 <button id="nav-check" class="on" onclick="showSec('check')"><b>🔍</b><span data-i18n="nCheck">চেক</span></button>
 <button id="nav-compare" onclick="showSec('compare')"><b>⚖️</b><span data-i18n="nCmp">তুলনা</span></button>
 <button id="nav-mine" onclick="showSec('mine')"><b>📈</b><span data-i18n="nMine">আমার ট্রাফিক</span></button>
+<button id="nav-watch" onclick="showSec('watch')"><b>👀</b><span data-i18n="nWatch">নজরদারি</span></button>
 <button id="nav-guide" onclick="showSec('guide')"><b>🧭</b><span data-i18n="nGuide">গাইড</span></button>
 <button id="nav-about" onclick="showSec('about')"><b>ℹ️</b><span data-i18n="nAbout">About</span></button>
 </nav>
@@ -161,8 +188,8 @@ a{color:var(--cyan)}
 "use strict";
 var LANG = localStorage.getItem("tl_lang") || "bn";
 var I18N = {
-bn:{tag:"ওয়েবসাইট ট্রাফিক ও SEO অ্যানালাইজার",checkTitle:"🔍 ওয়েবসাইট চেক করো",checkDesc:"যেকোনো ওয়েবসাইটের ঠিকানা দাও — পৌঁছানো যায় কিনা, স্পিড, SEO স্কোর, সিকিউরিটি হেডার সব দেখাবে।",checkBtn:"চেক করো",honest:"⚠️ সত্যি কথা: অন্যের ওয়েবসাইটে কতজন ভিজিটর আসে, সেটা বাইরে থেকে কেউ দেখতে পারে না। আসল ট্রাফিক শুধু ওই সাইটের মালিক Google Analytics / Search Console-এ দেখতে পায়। TrafficLens কোনো ভুয়া ভিজিটর সংখ্যা বানায় না — যা মাপা যায়, শুধু তাই দেখায়।",histTitle:"🕘 আগের চেক",histEmpty:"এখনো কোনো সাইট চেক করা হয়নি।",clear:"মুছে ফেলো",cmpTitle:"⚖️ দুইটা সাইট তুলনা করো",cmpDesc:"দুইটা ওয়েবসাইট পাশাপাশি তুলনা — স্পিড, SEO স্কোর, সাইজ।",cmpBtn:"তুলনা করো",mineTitle:"📈 আমার সাইটের ট্রাফিক",mineDesc:"Google Analytics থেকে প্রতিদিনের ভিজিটর সংখ্যা এখানে লিখে রাখো — চার্টে দেখবে। ডেটা তোমার ফোনেই থাকে, কোথাও পাঠানো হয় না।",addBtn:"যোগ করো",guideTitle:"🧭 নিজের সাইটের আসল ট্রাফিক দেখার উপায়",guideDesc:"নিজের ওয়েবসাইটের আসল ভিজিটর দেখতে এই দুইটা ফ্রি টুল লাগাও:",ga1:"analytics.google.com-এ অ্যাকাউন্ট খুলে Measurement ID (G-XXXX) নাও, সাইটের <head>-এ কোডটা বসাও। কতজন এলো, কোন দেশ থেকে, কোন পেজ দেখলো — সব দেখাবে।",ga2:"search.google.com/search-console-এ সাইট যোগ করে মালিকানা যাচাই করো। Google সার্চ থেকে কতজন এলো, কোন শব্দে খুঁজে পেলো — দেখাবে।",ga3:"প্রতিদিনের ভিজিটর সংখ্যাটা এই অ্যাপের \"আমার ট্রাফিক\" অংশে লিখে রাখলে চার্টে গ্রোথ দেখতে পাবে।",ga4:"কারো কাছে \"ট্রাফিক দেখিয়ে দেওয়ার\" নামে টাকা চাইলে সাবধান — আসল সংখ্যা শুধু মালিকের Analytics-এই থাকে।",estTitle:"📊 ট্রাফিক অনুমান সম্পর্কে",estDesc:"কিছু সাইট \"estimated traffic\" দেখায় — সেগুলো অনুমান মাত্র, প্রায়ই অনেক ভুল হয়। TrafficLens অনুমানের সংখ্যা বানায় না। তার বদলে সাইটের স্পিড, SEO আর সিকিউরিটি ঠিক করলে আসল ট্রাফিক বাড়ে — সেই কাজেই এই টুল সাহায্য করে।",aboutDesc:"ওয়েবসাইট ট্রাফিক ও SEO অ্যানালাইজার • v1.0.0",credit:"তৈরি করেছেন Nayon Ahamed (NayonCodeX)",nCheck:"চেক",nCmp:"তুলনা",nMine:"আমার ট্রাফিক",nGuide:"গাইড",nAbout:"About"},
-en:{tag:"Website Traffic & SEO Analyzer",checkTitle:"🔍 Check a website",checkDesc:"Enter any website address — reachability, speed, SEO score and security headers.",checkBtn:"Check",honest:"⚠️ Honest truth: nobody can see another website's real visitor numbers from outside. Real traffic is only visible to the site owner in Google Analytics / Search Console. TrafficLens never invents visitor counts — it only shows what can actually be measured.",histTitle:"🕘 Previous checks",histEmpty:"No sites checked yet.",clear:"Clear",cmpTitle:"⚖️ Compare two sites",cmpDesc:"Side-by-side comparison — speed, SEO score, size.",cmpBtn:"Compare",mineTitle:"📈 My site traffic",mineDesc:"Log your daily visitors from Google Analytics and see the chart. Data stays on your phone, sent nowhere.",addBtn:"Add",guideTitle:"🧭 See your own site's real traffic",guideDesc:"Install these two free tools to see your real visitors:",ga1:"Create an account at analytics.google.com, get your Measurement ID (G-XXXX) and paste the code into your site's <head>. See visitors, countries and pages.",ga2:"Add your site at search.google.com/search-console and verify ownership. See Google Search clicks and keywords.",ga3:"Log the daily visitor number in this app's \"My Traffic\" tab to watch growth on the chart.",ga4:"Beware anyone charging money to \"show traffic\" — real numbers live only in the owner's Analytics.",estTitle:"📊 About traffic estimates",estDesc:"Some sites show \"estimated traffic\" — those are guesses and often very wrong. TrafficLens does not invent estimates. Fixing speed, SEO and security grows real traffic — that is what this tool helps with.",aboutDesc:"Website Traffic & SEO Analyzer • v1.0.0",credit:"Made by Nayon Ahamed (NayonCodeX)",nCheck:"Check",nCmp:"Compare",nMine:"My Traffic",nGuide:"Guide",nAbout:"About"}
+bn:{tag:"ওয়েবসাইট ট্রাফিক ও SEO অ্যানালাইজার",checkTitle:"🔍 ওয়েবসাইট চেক করো",checkDesc:"যেকোনো ওয়েবসাইটের ঠিকানা দাও — পৌঁছানো যায় কিনা, স্পিড, SEO স্কোর, সিকিউরিটি হেডার সব দেখাবে।",checkBtn:"চেক করো",honest:"⚠️ সত্যি কথা: অন্যের ওয়েবসাইটে কতজন ভিজিটর আসে, সেটা বাইরে থেকে কেউ দেখতে পারে না। আসল ট্রাফিক শুধু ওই সাইটের মালিক Google Analytics / Search Console-এ দেখতে পায়। TrafficLens কোনো ভুয়া ভিজিটর সংখ্যা বানায় না — যা মাপা যায়, শুধু তাই দেখায়।",histTitle:"🕘 আগের চেক",histEmpty:"এখনো কোনো সাইট চেক করা হয়নি।",clear:"মুছে ফেলো",cmpTitle:"⚖️ দুইটা সাইট তুলনা করো",cmpDesc:"দুইটা ওয়েবসাইট পাশাপাশি তুলনা — স্পিড, SEO স্কোর, সাইজ।",cmpBtn:"তুলনা করো",mineTitle:"📈 আমার সাইটের ট্রাফিক",mineDesc:"Google Analytics থেকে প্রতিদিনের ভিজিটর সংখ্যা এখানে লিখে রাখো — চার্টে দেখবে। ডেটা তোমার ফোনেই থাকে, কোথাও পাঠানো হয় না।",addBtn:"যোগ করো",guideTitle:"🧭 নিজের সাইটের আসল ট্রাফিক দেখার উপায়",guideDesc:"নিজের ওয়েবসাইটের আসল ভিজিটর দেখতে এই দুইটা ফ্রি টুল লাগাও:",ga1:"analytics.google.com-এ অ্যাকাউন্ট খুলে Measurement ID (G-XXXX) নাও, সাইটের <head>-এ কোডটা বসাও। কতজন এলো, কোন দেশ থেকে, কোন পেজ দেখলো — সব দেখাবে।",ga2:"search.google.com/search-console-এ সাইট যোগ করে মালিকানা যাচাই করো। Google সার্চ থেকে কতজন এলো, কোন শব্দে খুঁজে পেলো — দেখাবে।",ga3:"প্রতিদিনের ভিজিটর সংখ্যাটা এই অ্যাপের \"আমার ট্রাফিক\" অংশে লিখে রাখলে চার্টে গ্রোথ দেখতে পাবে।",ga4:"কারো কাছে \"ট্রাফিক দেখিয়ে দেওয়ার\" নামে টাকা চাইলে সাবধান — আসল সংখ্যা শুধু মালিকের Analytics-এই থাকে।",estTitle:"📊 ট্রাফিক অনুমান সম্পর্কে",estDesc:"কিছু সাইট \"estimated traffic\" দেখায় — সেগুলো অনুমান মাত্র, প্রায়ই অনেক ভুল হয়। TrafficLens অনুমানের সংখ্যা বানায় না। তার বদলে সাইটের স্পিড, SEO আর সিকিউরিটি ঠিক করলে আসল ট্রাফিক বাড়ে — সেই কাজেই এই টুল সাহায্য করে।",aboutDesc:"ওয়েবসাইট ট্রাফিক ও SEO অ্যানালাইজার • v1.1.0",credit:"তৈরি করেছেন Nayon Ahamed (NayonCodeX)",nCheck:"চেক",nCmp:"তুলনা",nMine:"আমার ট্রাফিক",nGuide:"গাইড",nAbout:"About",nWatch:"নজরদারি",watchTitle:"👀 আপটাইম নজরদারি",watchDesc:"পছন্দের ওয়েবসাইটগুলো সেভ করে রাখো — এক ট্যাপে সবগুলো চালু আছে কিনা আর স্পিড দেখে নাও। শেষ চেকের অবস্থা ফোনেই সেভ থাকে।",watchAdd:"যোগ করো",watchCheckAll:"▶ সবগুলো চেক করো"},
+en:{tag:"Website Traffic & SEO Analyzer",checkTitle:"🔍 Check a website",checkDesc:"Enter any website address — reachability, speed, SEO score and security headers.",checkBtn:"Check",honest:"⚠️ Honest truth: nobody can see another website's real visitor numbers from outside. Real traffic is only visible to the site owner in Google Analytics / Search Console. TrafficLens never invents visitor counts — it only shows what can actually be measured.",histTitle:"🕘 Previous checks",histEmpty:"No sites checked yet.",clear:"Clear",cmpTitle:"⚖️ Compare two sites",cmpDesc:"Side-by-side comparison — speed, SEO score, size.",cmpBtn:"Compare",mineTitle:"📈 My site traffic",mineDesc:"Log your daily visitors from Google Analytics and see the chart. Data stays on your phone, sent nowhere.",addBtn:"Add",guideTitle:"🧭 See your own site's real traffic",guideDesc:"Install these two free tools to see your real visitors:",ga1:"Create an account at analytics.google.com, get your Measurement ID (G-XXXX) and paste the code into your site's <head>. See visitors, countries and pages.",ga2:"Add your site at search.google.com/search-console and verify ownership. See Google Search clicks and keywords.",ga3:"Log the daily visitor number in this app's \"My Traffic\" tab to watch growth on the chart.",ga4:"Beware anyone charging money to \"show traffic\" — real numbers live only in the owner's Analytics.",estTitle:"📊 About traffic estimates",estDesc:"Some sites show \"estimated traffic\" — those are guesses and often very wrong. TrafficLens does not invent estimates. Fixing speed, SEO and security grows real traffic — that is what this tool helps with.",aboutDesc:"Website Traffic & SEO Analyzer • v1.1.0",credit:"Made by Nayon Ahamed (NayonCodeX)",nCheck:"Check",nCmp:"Compare",nMine:"My Traffic",nGuide:"Guide",nAbout:"About",nWatch:"Watch",watchTitle:"👀 Uptime Watch",watchDesc:"Save favourite websites and check them all with one tap — online status and speed. Last-checked status is stored on your phone.",watchAdd:"Add",watchCheckAll:"▶ Check all"}
 };
 function t(k){return (I18N[LANG]&&I18N[LANG][k])||I18N.en[k]||k;}
 function setLang(l){LANG=l;localStorage.setItem("tl_lang",l);document.documentElement.lang=l;
@@ -170,9 +197,9 @@ document.getElementById("langBn").className=l==="bn"?"":"off";
 document.getElementById("langEn").className=l==="en"?"":"off";
 var els=document.querySelectorAll("[data-i18n]");
 for(var i=0;i<els.length;i++){els[i].textContent=t(els[i].getAttribute("data-i18n"));}
-renderHistory();renderLogs();}
+renderHistory();renderLogs();renderWatch();}
 function showSec(name){
-var secs=["check","compare","mine","guide","about"];
+var secs=["check","compare","mine","watch","guide","about"];
 secs.forEach(function(s){
 document.getElementById("sec-"+s).className=s===name?"on":"";
 document.getElementById("nav-"+s).className=s===name?"on":"";});
@@ -188,7 +215,7 @@ function fmtBytes(n){if(n==null)return "—";if(n<1024)return n+" B";if(n<104857
 async function analyze(rawUrl){
 var url=normalizeUrl(rawUrl);
 if(!url)return{error:"invalid"};
-var out={url:url.href,host:url.hostname,https:url.protocol==="https:",reachable:false,corsBlocked:false,status:null,ms:null,size:null,title:"",desc:"",keywords:"",favicon:"",h1:0,h2:0,links:0,images:0,viewport:false,generator:"",headers:{},score:null,reasons:[]};
+var out={url:url.href,host:url.hostname,https:url.protocol==="https:",reachable:false,corsBlocked:false,status:null,ms:null,size:null,title:"",desc:"",keywords:"",favicon:"",h1:0,h2:0,links:0,images:0,viewport:false,generator:"",headers:{},score:null,reasons:[],ogTitle:"",ogDesc:"",ogImage:"",kwTop:[],wordCount:0};
 var t0=performance.now();
 try{
 var ctrl=new AbortController();var to=setTimeout(function(){ctrl.abort();},15000);
@@ -213,6 +240,10 @@ out.links=doc.querySelectorAll("a[href]").length;
 out.images=doc.querySelectorAll("img").length;
 out.viewport=!!doc.querySelector('meta[name="viewport"]');
 out.lang=doc.documentElement.getAttribute("lang")||"";
+function og(prop){var m=doc.querySelector('meta[property="'+prop+'"]');return m?(m.getAttribute("content")||"").trim():"";}
+out.ogTitle=og("og:title");out.ogDesc=og("og:description");
+var ogi=og("og:image");out.ogImage=ogi?new URL(ogi,url.href).href:"";
+var kw=keywordAnalysis(doc);out.kwTop=kw.top;out.wordCount=kw.total;
 }catch(e){
 out.ms=Math.round(performance.now()-t0);
 // CORS or network failure: try opaque no-cors to test reachability honestly
@@ -271,6 +302,11 @@ if(o.corsBlocked)h+='<div class="honest">'+(bn?"এই সাইটটি ব্
 h+='<ul class="reasons">';
 o.reasons.forEach(function(r){h+='<li>'+(r.ok?"✅ ":"⚠️ ")+esc(r.text)+'</li>';});
 h+='</ul>';
+h+=socialHtml(o);
+h+=keywordHtml(o);
+h+='<h3 class="sub">🌐 '+(bn?"ডোমেইনের তথ্য":"Domain info")+'</h3><div id="domainInfo"><p><span class="spin"></span>'+(bn?"RDAP থেকে আনা হচ্ছে…":"Fetching from RDAP…")+'</p></div>';
+h+='<h3 class="sub">🔒 '+(bn?"SSL সার্টিফিকেট":"SSL certificate")+'</h3><div id="sslInfo"><p><span class="spin"></span>'+(bn?"Certificate Transparency লগ থেকে আনা হচ্ছে…":"Fetching from Certificate Transparency log…")+'</p></div>';
+h+='<button class="ghost small" style="margin-top:14px" onclick="addWatchUrl(\''+esc(o.url)+'\')">👀 '+(bn?"নজরদারিতে যোগ করো":"Add to uptime watch")+'</button>';
 h+='<div class="honest">'+(bn?"📊 এই সাইটের ভিজিটর সংখ্যা এখানে দেখানো হয়নি, কারণ বাইরে থেকে সেটা জানা যায় না। আসল ট্রাফিক শুধু মালিকের Google Analytics-এ থাকে।":"📊 Visitor numbers are not shown because they cannot be known from outside. Real traffic lives only in the owner's Google Analytics.")+'</div>';
 h+='</div>';
 return h;
@@ -281,7 +317,7 @@ var box=document.getElementById("result");
 box.innerHTML='<div class="card"><p><span class="spin"></span>'+(LANG==="bn"?"চেক করা হচ্ছে…":"Checking…")+'</p></div>';
 var o=await analyze(v);
 box.innerHTML=resultHtml(o);
-if(!o.error){saveHistory(o);}
+if(!o.error){saveHistory(o);loadExtras(o);}
 }
 function saveHistory(o){
 var h=[];try{h=JSON.parse(localStorage.getItem("tl_history")||"[]");}catch(e){}
@@ -298,6 +334,158 @@ return '<div class="hist"><div><b>'+esc(x.host)+'</b><span>'+new Date(x.at).toLo
 }).join("");}
 function recheck(url){document.getElementById("urlInput").value=url;showSec("check");runCheck();}
 function clearHistory(){localStorage.removeItem("tl_history");renderHistory();}
+
+var STOPWORDS={the:1,and:1,for:1,with:1,this:1,that:1,from:1,your:1,you:1,are:1,was:1,were:1,has:1,have:1,will:1,can:1,all:1,our:1,its:1,not:1,but:1,more:1,than:1,then:1,them:1,they:1,what:1,when:1,how:1,who:1,why:1,one:1,two:1,new:1,home:1,page:1,site:1,web:1,www:1,com:1,http:1,https:1,"এবং":1,"করে":1,"হয়":1,"আছে":1,"থেকে":1,"জন্য":1,"একটি":1,"এই":1,"যে":1,"না":1,"করা":1,"হবে":1,"পারে":1,"সাথে":1,"মধ্যে":1,"আর":1,"ও":1,"কি":1,"কী":1,"তো":1,"যদি":1,"কিন্তু":1,"বা":1,"এর":1,"সব":1,"আমরা":1,"আপনি":1,"তুমি":1,"আমার":1,"আপনার":1};
+function keywordAnalysis(doc){
+try{
+var clone=doc.body?doc.body.cloneNode(true):null;
+if(!clone)return{top:[],total:0};
+["script","style","noscript","svg"].forEach(function(tag){
+var els=clone.querySelectorAll(tag);for(var i=0;i<els.length;i++)els[i].remove();});
+var text=(clone.textContent||"").toLowerCase();
+var words=text.match(/[\p{L}\p{N}]{3,}/gu)||[];
+var counts={};var total=0;
+words.forEach(function(w){if(STOPWORDS[w]||/^\d+$/.test(w))return;counts[w]=(counts[w]||0)+1;total++;});
+var top=Object.keys(counts).map(function(w){return{word:w,count:counts[w],density:total?counts[w]/total*100:0};})
+.sort(function(a,b){return b.count-a.count;}).slice(0,10);
+return{top:top,total:total};
+}catch(e){return{top:[],total:0};}}
+function socialHtml(o){
+var bn=LANG==="bn";
+var h='<h3 class="sub">📱 '+(bn?"সোশ্যাল প্রিভিউ (Facebook / WhatsApp শেয়ার)":"Social preview (Facebook / WhatsApp share)")+'</h3>';
+if(o.corsBlocked||!o.reachable){
+return h+'<p>'+(bn?"সাইটটি ব্রাউজার থেকে পড়া যাচ্ছে না (CORS), তাই শেয়ার প্রিভিউ দেখা যাচ্ছে না।":"The site blocks browser reading (CORS), so the share preview is unavailable.")+'</p>';}
+var title=o.ogTitle||o.title,desc=o.ogDesc||o.desc;
+if(!o.ogTitle&&!o.ogDesc&&!o.ogImage){
+h+='<p class="warn">'+(bn?"⚠️ এই সাইটে Open Graph (og:) ট্যাগ নেই — শেয়ার করলে সাধারণ টাইটেল/বর্ণনা যাবে, ছবি যাবে না।":"⚠️ No Open Graph (og:) tags — shares will use the plain title/description with no image.")+'</p>';}
+h+='<div class="ogcard">';
+if(o.ogImage)h+='<img src="'+esc(o.ogImage)+'" alt="" onerror="this.style.display=\'none\'">';
+h+='<div class="ogbody"><div class="oghost">'+esc(o.host)+'</div>'
++'<div class="ogtitle">'+esc(title||o.host)+'</div>'
++(desc?'<div class="ogdesc">'+esc(desc)+'</div>':"")
++'</div></div>';
+return h;}
+function keywordHtml(o){
+var bn=LANG==="bn";
+var h='<h3 class="sub">🔑 '+(bn?"কীওয়ার্ড বিশ্লেষণ":"Keyword analysis")+'</h3>';
+if(o.corsBlocked||!o.reachable){
+return h+'<p>'+(bn?"সাইটটি ব্রাউজার থেকে পড়া যাচ্ছে না (CORS), তাই কীওয়ার্ড দেখা যাচ্ছে না।":"The site blocks browser reading (CORS), so keywords are unavailable.")+'</p>';}
+if(!o.kwTop.length)return h+'<p>'+(bn?"পেজে যথেষ্ট লেখা পাওয়া যায়নি।":"Not enough page text found.")+'</p>';
+h+='<p>'+(bn?"পেজের লেখায় সবচেয়ে বেশি ব্যবহৃত শব্দ ("+o.wordCount+" শব্দ বিশ্লেষণ করে):":"Most used words in page text ("+o.wordCount+" words analysed):")+'</p><div>';
+o.kwTop.forEach(function(k){h+='<span class="kw">'+esc(k.word)+' <b>×'+k.count+'</b> · '+k.density.toFixed(1)+'%</span>';});
+return h+'</div>';}
+function registrableHost(host){return host.replace(/^www\./i,"");}
+function fetchJson(url,ms){
+var ctrl=new AbortController();var to=setTimeout(function(){ctrl.abort();},ms||15000);
+return fetch(url,{signal:ctrl.signal}).then(function(r){
+clearTimeout(to);if(!r.ok)throw new Error("http "+r.status);return r.json();})
+.catch(function(e){clearTimeout(to);throw e;});}
+function fmtDate(d){return d.toLocaleDateString(LANG==="bn"?"bn-BD":"en-GB",{day:"numeric",month:"long",year:"numeric"});}
+async function loadDomain(host){
+var box=document.getElementById("domainInfo");if(!box)return;
+var bn=LANG==="bn";var domain=registrableHost(host);
+try{
+var data=null;
+try{data=await fetchJson("https://rdap.org/domain/"+encodeURIComponent(domain),15000);}
+catch(e){
+var parts=domain.split(".");
+if(parts.length>2)data=await fetchJson("https://rdap.org/domain/"+encodeURIComponent(parts.slice(-2).join(".")),15000);
+else throw e;}
+var events=data.events||[];
+function evDate(action){var e=events.filter(function(x){return x.eventAction===action;})[0];
+return e&&e.eventDate?new Date(e.eventDate):null;}
+var created=evDate("registration"),expires=evDate("expiration");
+var registrar="";
+(data.entities||[]).forEach(function(en){
+if((en.roles||[]).indexOf("registrar")>=0&&en.vcardArray){
+try{var fn=en.vcardArray[1].filter(function(x){return x[0]==="fn";})[0];if(fn)registrar=fn[3];}catch(e){}}});
+if(!created&&!expires)throw new Error("no events");
+var h='<div class="grid">';
+if(created){
+var days=Math.floor((Date.now()-created.getTime())/86400000);
+var years=Math.floor(days/365.25),months=Math.floor((days-years*365.25)/30.44);
+var age=bn?(years?years+" বছর ":"")+(months?months+" মাস":""):(years?years+" yr ":"")+(months?months+" mo":"");
+if(!age.trim())age=bn?days+" দিন":days+" days";
+h+=stat(bn?"ডোমেইন তৈরি":"Domain created",fmtDate(created));
+h+=stat(bn?"ডোমেইনের বয়স":"Domain age",age.trim(),"cy");}
+if(expires){
+var left=Math.ceil((expires.getTime()-Date.now())/86400000);
+h+=stat(bn?"মেয়াদ শেষ":"Expires",fmtDate(expires)+(left>=0?" ("+(bn?left+" দিন বাকি":left+" days left")+")":""),left<30?"warn":"ok");}
+if(registrar)h+=stat("Registrar",registrar);
+h+='</div><p style="margin-top:8px;font-size:12px">'+(bn?"তথ্যসূত্র: RDAP (অফিসিয়াল ডোমেইন রেজিস্ট্রি)":"Source: RDAP (official domain registry)")+'</p>';
+box.innerHTML=h;
+}catch(e){
+box.innerHTML='<p class="warn">'+(bn?"ডোমেইনের তথ্য আনা যায়নি (RDAP সার্ভার সাড়া দেয়নি বা এই ডোমেইনের তথ্য প্রকাশ্য নয়)। কোনো তথ্য বানানো হয়নি।":"Domain info could not be fetched (RDAP server did not respond, or this domain's data is not public). Nothing was invented.")+'</p>';}}
+async function loadSsl(host){
+var box=document.getElementById("sslInfo");if(!box)return;
+var bn=LANG==="bn";var domain=registrableHost(host);
+try{
+var list=await fetchJson("https://api.certspotter.com/v1/issuances?domain="+encodeURIComponent(domain)+"&include_subdomains=false",20000);
+if(!Array.isArray(list)||!list.length)throw new Error("empty");
+var certs=list.filter(function(c){return c.server_auth&&!c.revoked&&c.not_after;});
+if(!certs.length)certs=list.filter(function(c){return c.not_after;});
+if(!certs.length)throw new Error("no cert");
+certs.sort(function(a,b){return new Date(b.not_after)-new Date(a.not_after);});
+var cert=certs[0];var exp=new Date(cert.not_after);
+var left=Math.ceil((exp.getTime()-Date.now())/86400000);
+var h='<div class="grid">';
+h+=stat(bn?"সার্টিফিকেটের মেয়াদ শেষ":"Certificate expires",fmtDate(exp),left<0?"bad":(left<30?"warn":"ok"));
+h+=stat(bn?"বাকি দিন":"Days left",left<0?(bn?"মেয়াদ শেষ হয়ে গেছে":"Expired"):String(left),left<0?"bad":(left<30?"warn":"ok"));
+if(cert.not_before)h+=stat(bn?"ইস্যু হয়েছে":"Issued",fmtDate(new Date(cert.not_before)));
+h+='</div>';
+if(left>=0&&left<30)h+='<p class="warn" style="margin-top:8px">'+(bn?"⚠️ মেয়াদ প্রায় শেষ — নবায়ন করা দরকার।":"⚠️ Expiring soon — renewal needed.")+'</p>';
+h+='<p style="margin-top:8px;font-size:12px">'+(bn?"তথ্যসূত্র: CertSpotter Certificate Transparency লগ (সর্বশেষ সার্টিফিকেট)":"Source: CertSpotter Certificate Transparency log (latest certificate)")+'</p>';
+box.innerHTML=h;
+}catch(e){
+box.innerHTML='<p class="warn">'+(bn?"SSL তথ্য আনা যায়নি (Certificate Transparency সার্ভার সাড়া দেয়নি)। কোনো তথ্য বানানো হয়নি।":"SSL info could not be fetched (Certificate Transparency server did not respond). Nothing was invented.")+'</p>';}}
+function loadExtras(o){loadDomain(o.host);loadSsl(o.host);}
+
+// Uptime watch
+function getWatch(){try{return JSON.parse(localStorage.getItem("tl_watch")||"[]");}catch(e){return[];}}
+function saveWatch(w){localStorage.setItem("tl_watch",JSON.stringify(w));}
+function addWatchUrl(url){
+var u=normalizeUrl(url);if(!u)return;
+var w=getWatch();
+if(!w.some(function(x){return x.host===u.hostname;})){
+w.push({url:u.href,host:u.hostname,lastAt:null,lastOk:null,lastMs:null});saveWatch(w);}
+renderWatch();}
+function addWatch(){
+var v=document.getElementById("watchInput").value;
+var u=normalizeUrl(v);
+if(!u){alert(LANG==="bn"?"ঠিকঠাক ওয়েবসাইটের ঠিকানা দাও":"Enter a valid website address");return;}
+addWatchUrl(u.href);document.getElementById("watchInput").value="";}
+function delWatch(host){saveWatch(getWatch().filter(function(x){return x.host!==host;}));renderWatch();}
+function renderWatch(){
+var box=document.getElementById("watchList");if(!box)return;
+var w=getWatch();var bn=LANG==="bn";
+if(!w.length){box.innerHTML="<p style='margin-top:10px'>"+(bn?"এখনো কোনো সাইট যোগ করা হয়নি।":"No sites added yet.")+"</p>";return;}
+box.innerHTML=w.map(function(x){
+var dot=x.lastOk===null?"unk":(x.lastOk?"up":"down");
+var status=x.lastOk===null?(bn?"এখনো চেক হয়নি":"Not checked yet")
+:(x.lastOk?(bn?"চালু আছে":"Online"):(bn?"পৌঁছানো যাচ্ছে না":"Unreachable"))
++(x.lastMs!=null?" · "+x.lastMs+" ms":"");
+var when=x.lastAt?new Date(x.lastAt).toLocaleString():"";
+return '<div class="hist"><div><b><span class="dot '+dot+'"></span>'+esc(x.host)+'</b><span>'+esc(status)+(when?" · "+esc(when):"")+'</span></div>'
++'<div><button class="ghost small" onclick="checkOneWatch(\''+esc(x.host)+'\')">↻</button> '
++'<button class="ghost small" onclick="delWatch(\''+esc(x.host)+'\')">✕</button></div></div>';}).join("");}
+async function pingSite(url){
+var t0=performance.now();
+try{var r=await fetch(url,{redirect:"follow"});return{ok:r.status<500,ms:Math.round(performance.now()-t0)};}
+catch(e){
+try{await fetch(url,{mode:"no-cors",redirect:"follow"});
+return{ok:true,ms:Math.round(performance.now()-t0)};}
+catch(e2){return{ok:false,ms:Math.round(performance.now()-t0)};}}}
+async function checkOneWatch(host){
+var w=getWatch();var item=w.filter(function(x){return x.host===host;})[0];if(!item)return;
+var res=await pingSite(item.url);
+item.lastOk=res.ok;item.lastMs=res.ms;item.lastAt=Date.now();
+saveWatch(w);renderWatch();}
+async function checkAllWatch(){
+var w=getWatch();
+for(var i=0;i<w.length;i++){
+var res=await pingSite(w[i].url);
+w[i].lastOk=res.ok;w[i].lastMs=res.ms;w[i].lastAt=Date.now();
+saveWatch(w);renderWatch();}}
 
 async function runCompare(){
 var a=document.getElementById("cmpA").value,b=document.getElementById("cmpB").value;

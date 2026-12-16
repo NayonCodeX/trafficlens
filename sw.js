@@ -1,5 +1,5 @@
 // TrafficLens service worker — network-first, self-updating
-const CACHE = "trafficlens-v1";
+const CACHE = "trafficlens-v1.1.0";
 const SHELL = ["./", "index.html", "manifest.json", "icon.svg", "icon-192.png", "icon-512.png"];
 
 self.addEventListener("install", (e) => {

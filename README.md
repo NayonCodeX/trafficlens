@@ -17,7 +17,7 @@
 
 ## ⬇️ Download
 
-### 👉 [Download TrafficLens v1.0.0 (ZIP)](https://github.com/NayonCodeX/trafficlens/releases/tag/v1.0.0)
+### 👉 [Download TrafficLens v1.1.0 (ZIP)](https://github.com/NayonCodeX/trafficlens/releases/tag/v1.1.0)
 
 </div>
 
@@ -37,6 +37,11 @@ Nobody can see another website's real visitor numbers from outside — real traf
   - Security headers presence (where readable)
   - **SEO score /100** with clear reasons in Bangla & English
   - Honest CORS message when a site blocks browser reading — no fake data
+- 🌐 **Domain info** — creation date, domain age and expiry from official RDAP registry data
+- 🔒 **SSL certificate expiry** — latest certificate from the CertSpotter Certificate Transparency log, with days-left warning
+- 📱 **Social preview** — see the Open Graph card Facebook/WhatsApp will show when the site is shared
+- 🔑 **Keyword analysis** — top keywords and density from the page text
+- 👀 **Uptime watch** — save favourite sites, one-tap check all for online status + speed, last-checked status stored on your device
 - ⚖️ **Compare two websites** side by side (speed, SEO, size, HTTPS)
 - 📈 **My Traffic dashboard** — log your daily visitors from Google Analytics, see a colorful chart, totals, daily average and best day (stored only on your device)
 - 🧭 **Guide** — how to add Google Analytics 4 & Search Console to your own site
@@ -62,7 +67,7 @@ python3 -m http.server 8000
 
 ## 🔎 Keywords
 
-website traffic checker, website analyzer, SEO checker, SEO score, site speed test, security headers check, website comparison, Google Analytics guide, Bangla web tool, PWA, offline tool, NayonCodeX
+website traffic checker, website analyzer, SEO checker, SEO score, site speed test, security headers check, domain age checker, SSL expiry checker, uptime monitor, social preview checker, keyword analysis, website comparison, Google Analytics guide, Bangla web tool, PWA, offline tool, NayonCodeX
 
 ---
 
